@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pantera UVP – Avance 3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#eee9fb; --card:#ffffff; --ink:#201a3a; --muted:#6b6490; --line:#ddd4f7;
+  --morado:#6a2fb0; --morado2:#8b4fd6; --negro:#17141f; --dorado:#f3c23f; --rojo:#e0453c; --mint:#2bb59a; --sky:#4b8bf5;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#151226;--card:#1f1a38;--ink:#efeaff;--muted:#a79fd1;--line:#372f5e}
+}
+:root[data-theme="dark"]{--bg:#151226;--card:#1f1a38;--ink:#efeaff;--muted:#a79fd1;--line:#372f5e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Fredoka',system-ui,sans-serif;line-height:1.5}
+main{max-width:600px;margin:0 auto;padding:20px 16px 44px}
+h1{font-size:1.6rem;margin:10px 0 2px;font-weight:700;display:flex;align-items:center;gap:10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.badge{display:inline-block;font-size:.78rem;padding:2px 10px;border-radius:99px;font-weight:600}
+.ok{background:var(--mint);color:#04241d}
+.wip{background:transparent;border:1.5px dashed var(--muted);color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:18px}
+
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.nivel{font-size:.85rem;font-weight:600;color:var(--morado2);background:color-mix(in srgb, var(--morado) 12%, transparent);
+  padding:4px 10px;border-radius:99px;white-space:nowrap}
+.xpbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 2px}
+.xpfill{height:100%;background:var(--dorado);width:0%;transition:width .5s}
+.xptext{font-size:.75rem;color:var(--muted);text-align:right}
+
+.habitat{display:grid;place-items:center;height:240px;border-radius:16px;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 112%,var(--line) 0 48%,transparent 49%)}
+.scratch{position:absolute;inset:0;opacity:.07;background:
+  repeating-linear-gradient(60deg,var(--rojo) 0 3px,transparent 3px 26px)}
+
+.pet{position:relative;width:148px;height:150px;animation:bob 2.6s ease-in-out infinite;transform-origin:bottom center}
+.pet.sleep{animation:none;filter:saturate(.75) brightness(.9)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.pet{animation:none}}
+
+.tail{position:absolute;right:-18px;bottom:22px;width:46px;height:14px;background:var(--negro);border-radius:30px;
+  transform-origin:left center;animation:wag 1.1s ease-in-out infinite}
+.sleep .tail{animation:none;transform:rotate(14deg)}
+@keyframes wag{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-14deg)}}
+
+.ear{position:absolute;top:-4px;width:30px;height:34px;background:var(--negro);border-radius:60% 60% 10% 10%}
+.ear.l{left:16px;transform:rotate(-18deg)}
+.ear.r{right:16px;transform:rotate(18deg)}
+
+.head{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:92px;background:var(--negro);
+  border-radius:50% 50% 46% 46%}
+.muzzle{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:58px;height:34px;background:#231f32;
+  border-radius:50% 50% 60% 60%}
+.eye{position:absolute;top:34px;width:13px;height:13px;background:var(--dorado);border-radius:50%;box-shadow:0 0 0 2px #17141f inset}
+.eye.l{left:22px}.eye.r{right:22px}
+.sleep .eye{height:3px;top:40px;border-radius:2px;background:#555}
+.nose{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:12px;height:9px;background:#2a2538;border-radius:50% 50% 40% 40%}
+.mouth{position:absolute;left:50%;top:20px;width:24px;height:12px;transform:translateX(-50%);
+  border:2.5px solid #4a4260;border-top:none;border-radius:0 0 24px 24px}
+.sad .mouth{border-bottom:none;border-radius:24px 24px 0 0;top:24px}
+.fang{position:absolute;top:30px;width:6px;height:10px;background:#f4f1ff;border-radius:0 0 3px 3px}
+.fang.l{left:34px}.fang.r{right:34px}
+.sleep .fang{display:none}
+
+.body{position:absolute;top:86px;left:50%;transform:translateX(-50%);width:116px;height:70px;background:var(--negro);
+  border-radius:40% 40% 50% 50%}
+
+.jersey{position:absolute;top:92px;left:50%;transform:translateX(-50%);width:96px;height:54px;
+  background:linear-gradient(180deg,var(--morado),var(--morado2));border-radius:34% 34% 46% 46%;
+  display:grid;place-items:center;box-shadow:0 0 0 2px #1a1030 inset;opacity:0}
+.jersey .num{color:var(--dorado);font-weight:700;font-size:1.3rem;text-shadow:0 1px 0 #3a1c70}
+.evo2 .jersey,.evo3 .jersey,.evo4 .jersey,.evo5 .jersey{opacity:1}
+
+.band{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:96px;height:95px;border-radius:50% 50% 46% 46%;
+  background:repeating-linear-gradient(-45deg,var(--rojo) 0 6px,transparent 6px 14px);opacity:0;pointer-events:none}
+.evo4 .band,.evo5 .band{opacity:.5}
+
+.cape{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:4px;height:4px;opacity:0}
+.evo3 .cape,.evo4 .cape,.evo5 .cape{opacity:1;width:132px;height:84px;background:linear-gradient(180deg,var(--morado2),var(--negro));
+  border-radius:0 0 50% 50%;z-index:-1;top:88px}
+.evo5 .cape{background:linear-gradient(180deg,var(--dorado),var(--morado2) 40%,var(--negro))}
+
+.corona{position:absolute;top:-16px;left:50%;transform:translateX(-50%) scale(0);width:46px;height:20px;
+  background:var(--dorado);clip-path:polygon(0% 100%,0% 40%,20% 0%,35% 40%,50% 0%,65% 40%,80% 0%,100% 40%,100% 100%);
+  transition:transform .3s}
+.evo5 .corona{transform:translateX(-50%) scale(1)}
+
+.aura{position:absolute;top:50%;left:50%;width:4px;height:4px;transform:translate(-50%,-50%);border-radius:50%;opacity:0;pointer-events:none}
+.evo4 .aura,.evo5 .aura{opacity:.5;width:168px;height:168px;
+  background:radial-gradient(circle,color-mix(in srgb, var(--dorado) 35%, transparent) 0%,transparent 70%);
+  animation:pulso 2.2s ease-in-out infinite}
+@keyframes pulso{50%{opacity:.2;width:178px;height:178px}}
+@media (prefers-reduced-motion:reduce){.evo4 .aura,.evo5 .aura{animation:none}}
+
+.cicatriz{position:absolute;top:24px;left:16px;width:26px;height:3px;background:#3a3350;border-radius:2px;
+  transform:rotate(25deg);opacity:0}
+.evo3 .cicatriz,.evo4 .cicatriz,.evo5 .cicatriz{opacity:.8}
+
+.name-row{display:flex;gap:8px;align-items:center;margin:14px 0 4px;justify-content:center}
+.name-row input{flex:0 1 220px;font:inherit;font-weight:600;font-size:1.15rem;text-align:center;
+  background:transparent;color:var(--ink);border:none;border-bottom:2px dashed var(--line);padding:4px}
+.msg{min-height:1.6em;text-align:center;color:var(--muted);margin:0 0 12px}
+
+.stat{display:grid;grid-template-columns:78px 1fr 34px;gap:10px;align-items:center;margin:8px 0;font-weight:500}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:50%;border-radius:99px;transition:width .4s}
+.num{color:var(--muted);text-align:right;font-size:.9rem}
+
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+button{font:inherit;font-weight:600;padding:12px 6px;border:none;border-radius:14px;cursor:pointer;color:#fff}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button:active{transform:scale(.96)}
+.b-food{background:#d4533f}.b-play{background:#2a6fdb}.b-sleep{background:#5a4fcf}
+.b-reset{background:transparent;border:1.5px solid var(--line)!important;color:var(--muted)!important;font-weight:500}
+
+h2{font-size:1.15rem;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.todo{border:1.5px dashed var(--muted);border-radius:16px;padding:12px 14px;margin-bottom:10px;background:transparent}
+.todo b{display:block}
+.todo span{color:var(--muted);font-size:.92rem}
+
+.juegos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.juegos{grid-template-columns:1fr}}
+.jbtn{background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:16px;padding:14px;text-align:left;
+  display:flex;flex-direction:column;gap:2px}
+.jbtn b{font-size:1.02rem}
+.jbtn span{color:var(--muted);font-size:.85rem;font-weight:500}
+
+.overlay{position:fixed;inset:0;background:rgba(10,6,24,.55);display:none;place-items:center;padding:20px;z-index:50}
+.overlay.open{display:grid}
+.modal{background:var(--card);border-radius:20px;padding:20px;max-width:420px;width:100%;max-height:85vh;overflow:auto}
+.modal h3{margin:0 0 4px}
+.modal .close{float:right;background:transparent;color:var(--muted)!important;border:1px solid var(--line)!important;
+  padding:4px 10px;border-radius:10px;font-weight:600}
+.pregunta{font-weight:600;margin:14px 0 10px}
+.opciones{display:grid;gap:8px}
+.op{background:var(--bg);border:1.5px solid var(--line);color:var(--ink);text-align:left;border-radius:12px;padding:10px 12px;font-weight:500}
+.op.bien{background:var(--mint)!important;color:#04241d!important;border-color:transparent!important}
+.op.mal{background:var(--rojo)!important;color:#fff!important;border-color:transparent!important}
+.resultado{text-align:center;font-weight:600;margin-top:10px}
+.score{text-align:center;color:var(--muted);font-size:.9rem;margin-top:2px}
+
+footer{color:var(--muted);font-size:.85rem;margin-top:24px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <h1>🐾 Mi Pantera UVP</h1>
+  <p class="sub">Proyecto integrador · Avance 3 · Más niveles y retos de matemáticas</p>
+
+  <h2>Ya funciona <span class="badge ok">listo</span></h2>
+
+  <section class="card" aria-label="Mascota">
+    <div class="top-row">
+      <span class="nivel" id="nivel-txt">Cachorro</span>
+      <span class="num" id="xp-txt" style="text-align:right">0 XP</span>
+    </div>
+    <div class="xpbar"><div class="xpfill" id="xp-fill"></div></div>
+
+    <div class="habitat">
+      <div class="scratch"></div>
+      <div class="pet happy evo1" id="pet">
+        <div class="aura"></div>
+        <div class="cape"></div>
+        <div class="tail"></div>
+        <div class="band"></div>
+        <div class="body"></div>
+        <div class="jersey"><span class="num">7</span></div>
+        <div class="ear l"></div><div class="ear r"></div>
+        <div class="corona"></div>
+        <div class="head">
+          <div class="cicatriz"></div>
+          <div class="eye l"></div><div class="eye r"></div>
+          <div class="fang l"></div><div class="fang r"></div>
+          <div class="nose"></div>
+          <div class="muzzle"></div>
+          <div class="mouth"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="name-row">
+      <input id="nombre" value="Garra" maxlength="14" aria-label="Nombre de tu pantera">
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+
+    <div class="stat"><span>Comida</span><div class="bar"><div class="fill" id="f-hambre" style="background:var(--rojo)"></div></div><span class="num" id="n-hambre"></span></div>
+    <div class="stat"><span>Ánimo</span><div class="bar"><div class="fill" id="f-animo" style="background:var(--sky)"></div></div><span class="num" id="n-animo"></span></div>
+    <div class="stat"><span>Energía</span><div class="bar"><div class="fill" id="f-energia" style="background:var(--mint)"></div></div><span class="num" id="n-energia"></span></div>
+
+    <div class="actions">
+      <button class="b-food" onclick="alimentar()">Dar de comer</button>
+      <button class="b-play" onclick="jugar()">Jugar</button>
+      <button class="b-sleep" id="btn-dormir" onclick="dormir()">Dormir</button>
+    </div>
+    <div class="actions" style="grid-template-columns:1fr">
+      <button class="b-reset" onclick="reiniciar()">Reiniciar progreso</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-bottom:4px">Minijuegos educativos</h2>
+    <p class="sub" style="margin-bottom:14px">Gana XP para evolucionar a tu pantera.</p>
+    <div class="juegos">
+      <button class="jbtn" onclick="abrirJuego('mate')"><b>🧮 Matemáticas</b><span>Sumas, restas y multiplicaciones</span></button>
+      <button class="jbtn" onclick="abrirJuego('trivia')"><b>🧠 Trivia UVP</b><span>Cultura general</span></button>
+    </div>
+  </section>
+
+  <h2>En desarrollo <span class="badge wip">próximo avance</span></h2>
+  <div class="todo"><b>Tienda de accesorios</b><span>Cambiar gorras, bandanas y balones usando el XP acumulado.</span></div>
+  <div class="todo"><b>Tabla de logros</b><span>Insignias por rachas de cuidado y por ganar los minijuegos.</span></div>
+  <div class="todo"><b>Modo equipo</b><span>Comparar el nivel de tu pantera con el de tus compañeros.</span></div>
+
+  <footer>Hecho por: [tu nombre] · Materia: [tu materia] · Panteras UVP</footer>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="close" onclick="cerrarJuego()">Cerrar</button>
+    <h3 id="juego-titulo">Juego</h3>
+    <p class="sub" id="juego-sub" style="margin:0"></p>
+    <div id="juego-cuerpo"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- Estado y guardado (localStorage) ---------- */
+var CLAVE = 'uvp_pantera_save_v2';
+
+var estado = cargar() || {
+  nombre: 'Garra',
+  hambre: 70, animo: 70, energia: 70,
+  xp: 0,
+  dormido: false,
+  ultimaVez: Date.now()
+};
+
+function cargar() {
+  try {
+    var crudo = localStorage.getItem(CLAVE);
+    if (!crudo) return null;
+    return JSON.parse(crudo);
+  } catch (e) { return null; }
+}
+
+function guardar() {
+  try {
+    estado.ultimaVez = Date.now();
+    localStorage.setItem(CLAVE, JSON.stringify(estado));
+  } catch (e) { /* almacenamiento no disponible: seguimos sin guardar */ }
+}
+
+// Si pasó tiempo real desde la última vez (se cerró la página), las barras bajan un poco
+function aplicarTiempoAusente() {
+  var minutos = (Date.now() - (estado.ultimaVez || Date.now())) / 60000;
+  if (minutos <= 0 || estado.dormido) return;
+  var baja = Math.min(40, minutos * 1.2);
+  estado.hambre = limitar(estado.hambre - baja);
+  estado.animo = limitar(estado.animo - baja * 0.7);
+}
+
+/* ---------- Referencias ---------- */
+var pet = document.getElementById('pet');
+var msg = document.getElementById('msg');
+var btnDormir = document.getElementById('btn-dormir');
+var nombreInput = document.getElementById('nombre');
+
+nombreInput.value = estado.nombre;
+nombreInput.addEventListener('input', function () { estado.nombre = nombreInput.value; guardar(); });
+
+function limitar(n) { return Math.max(0, Math.min(100, n)); }
+function nombre() { return (estado.nombre || '').trim() || 'Tu pantera'; }
+function decir(t) { msg.textContent = t; }
+
+/* ---------- Niveles de evolución ---------- */
+var NIVELES = [
+  { min: 0,   clase: 'evo1', nombre: 'Cachorro' },
+  { min: 60,  clase: 'evo2', nombre: 'Juvenil con uniforme' },
+  { min: 150, clase: 'evo3', nombre: 'Guerrera con capa' },
+  { min: 300, clase: 'evo4', nombre: 'Veterana con aura' },
+  { min: 500, clase: 'evo5', nombre: 'Leyenda UVP' }
+];
+function nivelActual() {
+  var n = NIVELES[0];
+  for (var i = 0; i < NIVELES.length; i++) if (estado.xp >= NIVELES[i].min) n = NIVELES[i];
+  return n;
+}
+function siguienteNivel(actual) {
+  var i = NIVELES.indexOf(actual);
+  return NIVELES[i + 1] || null;
+}
+
+function sumarXp(cant) {
+  var antes = nivelActual();
+  estado.xp += cant;
+  var despues = nivelActual();
+  if (despues !== antes) decir('¡' + nombre() + ' evolucionó a ' + despues.nombre + '!');
+  guardar();
+}
+
+/* ---------- Acciones ---------- */
+function alimentar() {
+  if (estado.dormido) { decir(nombre() + ' está dormido. Despiértalo primero.'); return; }
+  estado.hambre = limitar(estado.hambre + 25);
+  estado.animo = limitar(estado.animo + 5);
+  decir('¡Ñam ñam! ' + nombre() + ' comió rico.');
+  sumarXp(2);
+  actualizar();
+}
+
+function jugar() {
+  if (estado.dormido) { decir(nombre() + ' está dormido. Despiértalo primero.'); return; }
+  if (estado.energia < 15) { decir(nombre() + ' está muy cansado para jugar.'); return; }
+  estado.animo = limitar(estado.animo + 20);
+  estado.energia = limitar(estado.energia - 12);
+  estado.hambre = limitar(estado.hambre - 8);
+  decir('¡Qué divertido! ' + nombre() + ' quiere más.');
+  sumarXp(3);
+  actualizar();
+}
+
+function dormir() {
+  estado.dormido = !estado.dormido;
+  decir(estado.dormido ? 'Shhh… ' + nombre() + ' se durmió.' : '¡Buenos días, ' + nombre() + '!');
+  guardar();
+  actualizar();
+}
+
+function reiniciar() {
+  if (!confirm('¿Borrar todo el progreso de ' + nombre() + '? Esto no se puede deshacer.')) return;
+  localStorage.removeItem(CLAVE);
+  estado = { nombre: 'Garra', hambre: 70, animo: 70, energia: 70, xp: 0, dormido: false, ultimaVez: Date.now() };
+  nombreInput.value = estado.nombre;
+  decir('Empezamos de nuevo con un cachorro.');
+  guardar();
+  actualizar();
+}
+
+function pasarTiempo() {
+  if (estado.dormido) {
+    estado.energia = limitar(estado.energia + 6);
+    estado.hambre = limitar(estado.hambre - 0.5);
+    if (estado.energia >= 100) { estado.dormido = false; decir(nombre() + ' despertó con toda la energía.'); }
+  } else {
+    estado.hambre = limitar(estado.hambre - 2);
+    estado.animo = limitar(estado.animo - 1.5);
+    estado.energia = limitar(estado.energia - 1);
+  }
+  guardar();
+  actualizar();
+}
+
+function pintarBarra(clave) {
+  var v = Math.round(estado[clave]);
+  document.getElementById('f-' + clave).style.width = v + '%';
+  document.getElementById('n-' + clave).textContent = v;
+}
+
+function actualizar() {
+  pintarBarra('hambre'); pintarBarra('animo'); pintarBarra('energia');
+  btnDormir.textContent = estado.dormido ? 'Despertar' : 'Dormir';
+
+  var menor = Math.min(estado.hambre, estado.animo, estado.energia);
+  var promedio = (estado.hambre + estado.animo + estado.energia) / 3;
+  var cara = 'neutral';
+  if (estado.dormido) cara = 'sleep';
+  else if (menor < 25) cara = 'sad';
+  else if (promedio > 65) cara = 'happy';
+
+  var nivel = nivelActual();
+  pet.className = 'pet ' + cara + ' ' + nivel.clase;
+
+  document.getElementById('nivel-txt').textContent = nivel.nombre;
+  document.getElementById('xp-txt').textContent = Math.round(estado.xp) + ' XP';
+  var sig = siguienteNivel(nivel);
+  var pct = sig ? ((estado.xp - nivel.min) / (sig.min - nivel.min)) * 100 : 100;
+  document.getElementById('xp-fill').style.width = limitar(pct) + '%';
+
+  if (!msg.textContent) decir('Cuida a ' + nombre() + ' y gana XP en los minijuegos.');
+}
+
+/* ---------- Minijuegos educativos ---------- */
+var overlay = document.getElementById('overlay');
+var cuerpo = document.getElementById('juego-cuerpo');
+var titulo = document.getElementById('juego-titulo');
+var sub = document.getElementById('juego-sub');
+var puntos = 0, totalPreguntas = 0;
+
+function abrirJuego(tipo) {
+  if (estado.dormido) { alert(nombre() + ' está dormido, despiértalo para jugar.'); return; }
+  overlay.classList.add('open');
+  if (tipo === 'mate') iniciarMate();
+  else iniciarTrivia();
+}
+function cerrarJuego() {
+  overlay.classList.remove('open');
+  guardar();
+  actualizar();
+}
+
+/* --- Juego 1: matemáticas (la dificultad sube con el nivel de la pantera) --- */
+function generarOperacion() {
+  var nivelIdx = NIVELES.indexOf(nivelActual()); // 0 a 4
+  var a, b, c, op, texto, resultado;
+
+  if (nivelIdx <= 0) {
+    // Cachorro: sumas y restas pequeñas
+    a = Math.floor(Math.random() * 10) + 1;
+    b = Math.floor(Math.random() * 10) + 1;
+    op = Math.random() < 0.5 ? '+' : '-';
+    resultado = op === '+' ? a + b : a - b;
+    texto = a + ' ' + op + ' ' + b;
+
+  } else if (nivelIdx === 1) {
+    // Juvenil: + - × con números hasta 15
+    a = Math.floor(Math.random() * 15) + 1;
+    b = Math.floor(Math.random() * 12) + 1;
+    var ops1 = ['+', '-', '×'];
+    op = ops1[Math.floor(Math.random() * ops1.length)];
+    resultado = op === '+' ? a + b : op === '-' ? a - b : a * b;
+    texto = a + ' ' + op + ' ' + b;
+
+  } else if (nivelIdx === 2) {
+    // Guerrera: incluye división exacta, números más grandes
+    var ops2 = ['+', '-', '×', '÷'];
+    op = ops2[Math.floor(Math.random() * ops2.length)];
+    if (op === '÷') {
+      b = Math.floor(Math.random() * 9) + 2;
+      resultado = Math.floor(Math.random() * 10) + 1;
+      a = b * resultado; // división exacta
+    } else if (op === '×') {
+      a = Math.floor(Math.random() * 12) + 2;
+      b = Math.floor(Math.random() * 9) + 2;
+      resultado = a * b;
+    } else {
+      a = Math.floor(Math.random() * 40) + 10;
+      b = Math.floor(Math.random() * 25) + 1;
+      resultado = op === '+' ? a + b : a - b;
+    }
+    texto = a + ' ' + op + ' ' + b;
+
+  } else if (nivelIdx === 3) {
+    // Veterana: dos operaciones (respeta jerarquía: × y ÷ antes que + y -)
+    a = Math.floor(Math.random() * 10) + 1;
+    b = Math.floor(Math.random() * 10) + 1;
+    c = Math.floor(Math.random() * 10) + 1;
+    var usarMult = Math.random() < 0.5;
+    if (usarMult) {
+      resultado = a + b * c;
+      texto = a + ' + ' + b + ' × ' + c;
+    } else {
+      resultado = a * b - c;
+      texto = a + ' × ' + b + ' − ' + c;
+    }
+
+  } else {
+    // Leyenda: potencias y expresiones con paréntesis
+    var modo = Math.random() < 0.5;
+    if (modo) {
+      a = Math.floor(Math.random() * 9) + 2;
+      resultado = a * a;
+      texto = a + '²';
+    } else {
+      a = Math.floor(Math.random() * 8) + 2;
+      b = Math.floor(Math.random() * 8) + 2;
+      c = Math.floor(Math.random() * 8) + 2;
+      resultado = (a + b) * c;
+      texto = '(' + a + ' + ' + b + ') × ' + c;
+    }
+  }
+  return { texto: texto, resultado: resultado };
+}
+
+function nuevaPreguntaMate() {
+  var preg = generarOperacion();
+  var resultado = preg.resultado;
+  var opciones = [resultado];
+  while (opciones.length < 4) {
+    var rango = Math.max(5, Math.round(Math.abs(resultado) * 0.2) + 3);
+    var falso = resultado + (Math.floor(Math.random() * rango * 2) - rango);
+    if (falso !== resultado && opciones.indexOf(falso) === -1) opciones.push(falso);
+  }
+  opciones.sort(function () { return Math.random() - 0.5; });
+
+  titulo.textContent = '🧮 Matemáticas';
+  sub.textContent = 'Nivel: ' + nivelActual().nombre;
+  cuerpo.innerHTML =
+    '<p class="pregunta">' + preg.texto + ' = ?</p>' +
+    '<div class="opciones" id="ops"></div>' +
+    '<p class="score">Aciertos: ' + puntos + ' / ' + totalPreguntas + '</p>';
+
+  var cont = document.getElementById('ops');
+  opciones.forEach(function (op2) {
+    var b2 = document.createElement('button');
+    b2.className = 'op';
+    b2.textContent = op2;
+    b2.onclick = function () { responderMate(op2, resultado, b2, cont); };
+    cont.appendChild(b2);
+  });
+}
+function responderMate(elegido, correcto, boton, cont) {
+  totalPreguntas++;
+  var ok = elegido === correcto;
+  boton.classList.add(ok ? 'bien' : 'mal');
+  Array.prototype.forEach.call(cont.children, function (b) {
+    b.disabled = true;
+    if (parseInt(b.textContent, 10) === correcto) b.classList.add('bien');
+  });
+  if (ok) { puntos++; sumarXp(10); decir('¡Correcto! ' + nombre() + ' ganó XP.'); }
+  else { decir(nombre() + ' aprendió algo nuevo contigo.'); }
+  setTimeout(nuevaPreguntaMate, 900);
+}
+function iniciarMate() { puntos = 0; totalPreguntas = 0; nuevaPreguntaMate(); }
+
+/* --- Juego 2: trivia --- */
+var TRIVIA = [
+  { p: '¿Cuál es el planeta más cercano al Sol?', o: ['Venus', 'Mercurio', 'Marte', 'Tierra'], r: 1 },
+  { p: '¿Cuántos lados tiene un hexágono?', o: ['5', '6', '7', '8'], r: 1 },
+  { p: '¿En qué órgano se produce la insulina?', o: ['Hígado', 'Riñón', 'Páncreas', 'Corazón'], r: 2 },
+  { p: '¿Cuál es el río más largo del mundo?', o: ['Nilo', 'Amazonas', 'Misisipi', 'Yangtsé'], r: 1 },
+  { p: '¿Quién escribió "Cien años de soledad"?', o: ['Pablo Neruda', 'Gabriel García Márquez', 'Octavio Paz', 'Jorge Luis Borges'], r: 1 },
+  { p: '¿Cuál es el resultado de 2 elevado a la 5?', o: ['16', '32', '64', '10'], r: 1 },
+  { p: '¿Qué gas respiran las plantas para hacer fotosíntesis?', o: ['Oxígeno', 'Nitrógeno', 'Dióxido de carbono', 'Hidrógeno'], r: 2 },
+  { p: '¿En qué año llegó el humano a la Luna?', o: ['1965', '1969', '1972', '1959'], r: 1 }
+];
+var triviaOrden = [];
+function barajarTrivia() {
+  triviaOrden = TRIVIA.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
+}
+function nuevaPreguntaTrivia(idx) {
+  if (idx >= triviaOrden.length) {
+    titulo.textContent = '🧠 Trivia UVP';
+    sub.textContent = '';
+    cuerpo.innerHTML = '<p class="resultado">Terminaste la trivia 🎉</p><p class="score">Aciertos: ' + puntos + ' / ' + totalPreguntas + '</p>' +
+      '<div class="opciones"><button class="op" onclick="iniciarTrivia()">Jugar otra vez</button></div>';
+    return;
+  }
+  var q = TRIVIA[triviaOrden[idx]];
+  titulo.textContent = '🧠 Trivia UVP';
+  sub.textContent = 'Pregunta ' + (idx + 1) + ' de ' + triviaOrden.length;
+  cuerpo.innerHTML = '<p class="pregunta">' + q.p + '</p><div class="opciones" id="ops"></div>' +
+    '<p class="score">Aciertos: ' + puntos + ' / ' + totalPreguntas + '</p>';
+  var cont = document.getElementById('ops');
+  q.o.forEach(function (texto, i) {
+    var b = document.createElement('button');
+    b.className = 'op';
+    b.textContent = texto;
+    b.onclick = function () { responderTrivia(i, q.r, b, cont, idx); };
+    cont.appendChild(b);
+  });
+}
+function responderTrivia(elegido, correcto, boton, cont, idx) {
+  totalPreguntas++;
+  var ok = elegido === correcto;
+  boton.classList.add(ok ? 'bien' : 'mal');
+  Array.prototype.forEach.call(cont.children, function (b, i) {
+    b.disabled = true;
+    if (i === correcto) b.classList.add('bien');
+  });
+  if (ok) { puntos++; sumarXp(10); decir('¡Correcto! ' + nombre() + ' ganó XP.'); }
+  else { decir(nombre() + ' aprendió algo nuevo contigo.'); }
+  setTimeout(function () { nuevaPreguntaTrivia(idx + 1); }, 1000);
+}
+function iniciarTrivia() { puntos = 0; totalPreguntas = 0; barajarTrivia(); nuevaPreguntaTrivia(0); }
+
+/* ---------- Arranque ---------- */
+aplicarTiempoAusente();
+guardar();
+actualizar();
+setInterval(pasarTiempo, 2000);
+window.addEventListener('beforeunload', guardar);
+</script>
+</body>
+</html>
